@@ -314,7 +314,7 @@
   function openCloudShare(shareId) {
     if (cloudFetchStarted) return;
     cloudFetchStarted = true;
-    var overlay = showCloudOverlay('正在打开分享的圣诞树，照片马上挂好…', false);
+    var overlay = showCloudOverlay('生日快乐，照片马上挂好…', false);
     shareApi({ action: 'read', shareId: shareId }).then(function (body) {
       var payload = decodeCloudSnapshot(body.snapshot);
       if (!payload) throw new Error('这份分享读不出来，可能已经失效');
