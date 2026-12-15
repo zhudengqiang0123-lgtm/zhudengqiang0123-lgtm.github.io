@@ -314,7 +314,7 @@
   function openCloudShare(shareId) {
     if (cloudFetchStarted) return;
     cloudFetchStarted = true;
-    var overlay = showCloudOverlay('生日快乐，照片马上挂好…', false);
+    var overlay = showCloudOverlay('祝司一凡24岁生日快乐，照片马上挂好…', false);
     shareApi({ action: 'read', shareId: shareId }).then(function (body) {
       var payload = decodeCloudSnapshot(body.snapshot);
       if (!payload) throw new Error('这份分享读不出来，可能已经失效');
@@ -1153,7 +1153,7 @@
     var shareBtn = el('button', '系统分享', poster ? 'tool-btn' : 'tool-btn active');
     shareBtn.type = 'button';
     shareBtn.addEventListener('click', function () {
-      var data = { title: '生日快乐', text: '送你一棵圣诞树，点开看看', url: link };
+      var data = { title: '祝司一凡24岁生日快乐', text: '送你一份生日惊喜，点开看看', url: link };
       if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
         navigator.share(data).then(function () {
           status.textContent = '已打开系统分享';
