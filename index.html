@@ -65,19 +65,19 @@ body:not(.landscape-rotated) .blessing-finale,body:not(.landscape-rotated) .intr
 .my-poster-actions .tool-btn.active{background:rgba(248,212,123,.2);border-color:rgba(248,212,123,.6);color:#ffe9bb}
 </style></head>
 <body class="intro-pending">
-  <canvas id="scene" aria-label="3D 星河粒子圣诞树交互画布" tabindex="0"></canvas>
+  <canvas id="scene" aria-label="3D 星河粒子生日树交互画布" tabindex="0"></canvas>
 
   <h1
     id="greeting"
     class="greeting"
     title="点击编辑祝福语（Enter 确认）"
-    aria-label="圣诞祝福语，点击可修改"
-  >Merry Christmas</h1>
+    aria-label="生日祝福语，点击可修改"
+  >Happy Birthday</h1>
 
-  <div class="toolbar" role="toolbar" aria-label="圣诞树控制栏">
+  <div class="toolbar" role="toolbar" aria-label="生日树控制栏">
     <button id="btn-rotate" class="tool-btn icon-btn" title="暂停/继续旋转 (Space)" aria-label="暂停自动旋转">❚❚</button>
     <button id="btn-replay" class="tool-btn icon-btn" title="重播开场动画 (I)" aria-label="重播开场动画">✦</button>
-    <button id="btn-mode" class="tool-btn" title="切换圣诞树与星云散开 (X)" aria-label="切换树形或星云模式">
+    <button id="btn-mode" class="tool-btn" title="切换生日树与星云散开 (X)" aria-label="切换树形或星云模式">
       <span id="mode-label">星云散开</span>
     </button>
     <button id="btn-photo-fireworks" class="tool-btn" type="button" aria-pressed="false">烟花秀</button>
@@ -106,8 +106,8 @@ body:not(.landscape-rotated) .blessing-finale,body:not(.landscape-rotated) .intr
       <span id="photo-badge" class="photo-badge hidden">0</span>
     </button>
     <button id="btn-blessing" class="tool-btn" title="编辑开场结束后的祝福文字" aria-label="编辑祝福文字">祝福</button>
-    <button id="btn-share-main" class="tool-btn" type="button" title="把这棵树分享给别人" aria-label="分享圣诞树给别人">分享</button>
-    <a id="make-own-tree" class="tool-btn hidden">制作我的圣诞树</a>
+    <button id="btn-share-main" class="tool-btn" type="button" title="把这份生日惊喜分享给别人" aria-label="分享生日惊喜给别人">分享</button>
+    <a id="make-own-tree" class="tool-btn hidden">制作我的生日惊喜</a>
 
     <button id="btn-reset" class="tool-btn" title="重置视角 (R)" aria-label="重置相机视角">重置</button>
     <button id="btn-toolbar-landscape" class="tool-btn" type="button" hidden>横屏</button>
@@ -216,7 +216,7 @@ body:not(.landscape-rotated) .blessing-finale,body:not(.landscape-rotated) .intr
       <div id="photo-edit-actions" class="photo-modal-actions">
         <button id="btn-photo-upload" class="tool-btn active">上传照片</button>
         <button id="btn-photo-clear" class="tool-btn">清空</button>
-        <button id="btn-tree-share" class="tool-btn">分享圣诞树</button>
+        <button id="btn-tree-share" class="tool-btn">分享生日惊喜</button>
         <button id="btn-tree-share-manage" class="tool-btn">管理分享</button>
       </div>
       <p id="photo-modal-status" class="photo-modal-tip hidden" role="status"></p>
@@ -227,7 +227,7 @@ body:not(.landscape-rotated) .blessing-finale,body:not(.landscape-rotated) .intr
 
   <dialog id="tree-share-dialog" class="tree-share-dialog" aria-labelledby="tree-share-title">
     <div class="photo-modal-header">
-      <strong id="tree-share-title">分享圣诞树</strong>
+      <strong id="tree-share-title">分享生日惊喜</strong>
       <form method="dialog">
         <button id="tree-share-close" class="cam-close" aria-label="关闭分享窗口">×</button>
       </form>
@@ -239,12 +239,12 @@ body:not(.landscape-rotated) .blessing-finale,body:not(.landscape-rotated) .intr
   <div id="blessing-modal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="blessing-modal-title">
     <div class="photo-modal-card">
       <div class="photo-modal-header">
-        <strong id="blessing-modal-title">编辑冬日祝福</strong>
+        <strong id="blessing-modal-title">编辑生日祝福</strong>
         <button id="btn-blessing-close" class="cam-close" aria-label="关闭祝福编辑">×</button>
       </div>
       <label class="blessing-field">
         <span>称呼 / 抬头</span>
-        <input id="input-blessing-to" class="blessing-input" type="text" maxlength="40" placeholder="例如：TO: 亲爱的你" />
+        <input id="input-blessing-to" class="blessing-input" type="text" maxlength="40" placeholder="例如：TO: 司一凡" />
       </label>
       <label class="blessing-field">
         <span>祝福正文（每行一句）</span>
@@ -253,11 +253,11 @@ body:not(.landscape-rotated) .blessing-finale,body:not(.landscape-rotated) .intr
       <div class="blessing-firework-fields">
         <label class="blessing-field">
           <span>祝福者名字（选填）</span>
-          <input id="input-blessing-sender" class="blessing-input" type="text" maxlength="16" placeholder="例如 小雪" />
+          <input id="input-blessing-sender" class="blessing-input" type="text" maxlength="16" placeholder="例如 小明" />
         </label>
         <label class="blessing-field">
           <span>烟花文字</span>
-          <input id="input-blessing-firework" class="blessing-input" type="text" maxlength="24" placeholder="圣诞快乐" />
+          <input id="input-blessing-firework" class="blessing-input" type="text" maxlength="24" placeholder="生日快乐" />
         </label>
       </div>
       <div class="photo-modal-actions">
@@ -269,7 +269,7 @@ body:not(.landscape-rotated) .blessing-finale,body:not(.landscape-rotated) .intr
   </div>
 
   <div id="hint" class="hint">拖拽旋转 · 滚轮缩放 · 点击撒星光/照片 · G 抓照片 · Space 暂停 · X 星云</div>
-  <div class="brand-mark" aria-hidden="true">✧ Galaxy Christmas Tree ✧</div>
+  <div class="brand-mark" aria-hidden="true">✧ Happy 24th Birthday ✧</div>
 
   <canvas id="blessing-finale" class="blessing-finale" role="img" hidden></canvas>
 

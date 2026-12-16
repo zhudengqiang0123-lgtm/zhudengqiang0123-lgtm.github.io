@@ -21,11 +21,32 @@
   var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   var HEX64_RE = /^[a-f0-9]{64}$/;
   var DEFAULT_BLESSING = {
-    to: 'TO: 亲爱的你',
-    lines: ['圣诞快乐！', '但愿这个冬天，爱与好运同在，', '在无法预料的未来里，', '我们平安就好。', '祝眉目舒展，顺问冬安。'],
+    to: 'TO: 司一凡',
+    lines: ['24岁生日快乐！', '愿新的一岁，', '眼里有光，心里有梦，', '所愿皆所得，', '岁岁平安，万事顺意。'],
     sender: '',
     fireworkText: ''
   };
+
+  // 旧版默认文案迁移：手机里存过的、或旧分享链接里带的旧默认祝福，
+  // 打开/重新生成海报时一律换成司一凡的24岁生日版；用户自己改过的
+  // 自定义祝福不动。旧字符串用转义写，避免页面源码再出现旧字样。
+  var OLD_GREETING = '\u004d\u0065\u0072\u0072\u0079 \u0043\u0068\u0072\u0069\u0073\u0074\u006d\u0061\u0073';
+  var OLD_BLESSING_LINES = ['\u5723\u8bde\u5feb\u4e50\uff01',
+    '\u4f46\u613f\u8fd9\u4e2a\u51ac\u5929\uff0c\u7231\u4e0e\u597d\u8fd0\u540c\u5728\uff0c',
+    '\u5728\u65e0\u6cd5\u9884\u6599\u7684\u672a\u6765\u91cc\uff0c',
+    '\u6211\u4eec\u5e73\u5b89\u5c31\u597d\u3002',
+    '\u795d\u7709\u76ee\u8212\u5c55\uff0c\u987a\u95ee\u51ac\u5b89\u3002'];
+  var OLD_FIREWORK = '\u5723\u8bde\u5feb\u4e50';
+
+  function normalizeGreeting(greeting) {
+    var g = str(greeting, 80).trim();
+    return (!g || g === OLD_GREETING) ? 'Happy Birthday' : g;
+  }
+
+  function isOldDefaultBlessing(lines) {
+    return lines.length === OLD_BLESSING_LINES.length &&
+      lines.every(function (l, i) { return l.trim() === OLD_BLESSING_LINES[i]; });
+  }
 
   function b64UrlEncode(bytes) {
     var bin = '';
@@ -60,11 +81,21 @@
       ? b.lines.filter(function (l) { return typeof l === 'string'; }).slice(0, 12)
           .map(function (l) { return l.slice(0, 80); })
       : [];
+    var fireworkText = str(b.fireworkText, 24);
+    if (fireworkText.trim() === OLD_FIREWORK) fireworkText = '生日快乐';
+    if (lines.length && isOldDefaultBlessing(lines)) {
+      return {
+        to: DEFAULT_BLESSING.to,
+        lines: DEFAULT_BLESSING.lines.slice(),
+        sender: str(b.sender, 24),
+        fireworkText: fireworkText
+      };
+    }
     return {
       to: str(b.to, 60),
       lines: lines.length ? lines : DEFAULT_BLESSING.lines.slice(),
       sender: str(b.sender, 24),
-      fireworkText: str(b.fireworkText, 24)
+      fireworkText: fireworkText
     };
   }
 
@@ -72,7 +103,7 @@
     var cleanBlessing = sanitizeBlessing(blessing);
     if (!cleanBlessing.sender && sharer) cleanBlessing.sender = sharer;
     return {
-      greeting: str(greeting, 80) || 'Merry Christmas',
+      greeting: normalizeGreeting(greeting),
       blessing: cleanBlessing,
       themeId: str(themeId, 40) || 'classicEmerald',
       sharer: str(sharer, 24),
@@ -233,7 +264,7 @@
       });
       var dismiss = document.createElement('button');
       dismiss.type = 'button';
-      dismiss.textContent = '先看这棵树';
+      dismiss.textContent = '先看生日惊喜';
       dismiss.className = 'tool-btn';
       dismiss.addEventListener('click', function () { overlay.remove(); });
       row.append(retry, dismiss);
@@ -402,7 +433,7 @@
     var sharer = '';
     try { sharer = localStorage.getItem('galaxy_tree_sharer_name') || ''; } catch (e) { /* 忽略 */ }
     return {
-      greeting: (greetingEl && greetingEl.textContent.trim()) || 'Merry Christmas',
+      greeting: normalizeGreeting(greetingEl && greetingEl.textContent),
       blessing: blessing,
       themeId: (activeDot && activeDot.dataset.themeId) || 'classicEmerald',
       sharer: sharer
@@ -567,7 +598,7 @@
             return uploadChain;
           })
           .then(function () {
-            onProgress('正在发布圣诞树…');
+            onProgress('正在发布生日惊喜…');
             return shareApi(Object.assign({ action: 'finish' }, session));
           })
           .then(function (finishBody) {
@@ -656,7 +687,7 @@
   if (!dialog || !content) return;
 
   // ---------- 分享海报（第一版样式） ----------
-  // 深色底、金边圆角框，上半部粒子圣诞树 + 祝福语，下半部左下白色
+  // 深色底、金边圆角框，上半部星河生日树 + 祝福语，下半部左下白色
   // 二维码、右侧金色「微信扫码」。二维码编码的就是公开 https 分享
   // 链接（生日歌 + 照片挂树版本），扫码打开同一棵树。链接太长
   // （不上传方式）时返回 null，由调用方提示改用短链接出海报。
@@ -772,7 +803,7 @@
     }
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    // 雪花
+    // 星光
     ctx.strokeStyle = 'rgba(255,250,238,0.55)';
     ctx.lineCap = 'round';
     var flakes = [[196, 470, 20], [884, 430, 24], [252, 690, 15], [848, 700, 17], [150, 850, 13], [930, 860, 14]];
@@ -831,8 +862,8 @@
     info = info || {};
     var palette = THEME_PALETTES[info.themeId] || THEME_PALETTES.classicEmerald;
     var themeName = THEME_NAMES[info.themeId] || '经典绿金';
-    var recipient = String(info.recipient || '').replace(/^TO\s*[:：]\s*/i, '').trim() || '亲爱的你';
-    var greeting = String(info.greeting || 'Merry Christmas').trim() || 'Merry Christmas';
+    var recipient = String(info.recipient || '').replace(/^TO\s*[:：]\s*/i, '').trim() || '司一凡';
+    var greeting = normalizeGreeting(info.greeting);
     var sharer = String(info.sharer || '').trim();
     var photoCount = info.photoCount || 0;
 
@@ -873,7 +904,7 @@
     ctx.fillStyle = 'rgba(248,212,123,0.9)';
     ctx.font = '600 25px system-ui,-apple-system,"PingFang SC",sans-serif';
     try { ctx.letterSpacing = '6px'; } catch (e) { /* 旧浏览器忽略 */ }
-    ctx.fillText('✦ GALAXY CHRISTMAS TREE ✦', W / 2, 130);
+    ctx.fillText('✦ HAPPY 24TH BIRTHDAY ✦', W / 2, 130);
     try { ctx.letterSpacing = '0px'; } catch (e) { /* 忽略 */ }
     var greetingSize = 96;
     ctx.font = 'italic ' + greetingSize + 'px "Great Vibes","Snell Roundhand","Apple Chancery",cursive';
@@ -922,10 +953,10 @@
     ctx.fillStyle = '#fff6e8';
     ctx.font = '500 38px system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
     ctx.fillText(fitText(ctx,
-      sharer ? '查收「' + sharer + '」的圣诞树' : '查收这棵圣诞树', textW), textX, qrY + 146);
+      sharer ? '查收「' + sharer + '」送的生日惊喜' : '查收这份生日惊喜', textW), textX, qrY + 146);
     ctx.fillStyle = 'rgba(255,240,214,0.72)';
     ctx.font = '28px system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.fillText(fitText(ctx, '旋转赏树 · 星云看照片 · 读冬日祝福', textW), textX, qrY + 206);
+    ctx.fillText(fitText(ctx, '旋转赏树 · 星云看照片 · 读生日祝福', textW), textX, qrY + 206);
     ctx.fillStyle = 'rgba(255,240,214,0.52)';
     ctx.font = '26px system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
     ctx.fillText(fitText(ctx,
@@ -966,7 +997,7 @@
     var bin = atob(b64);
     var bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new File([bytes], '圣诞树分享海报.png', { type: 'image/png' });
+    return new File([bytes], '生日惊喜分享海报.png', { type: 'image/png' });
   }
 
   // 保存到相册：优先系统分享存图（iOS/微信里选「存储图像」），
@@ -976,7 +1007,7 @@
     try { file = posterFile(poster); } catch (e) { /* 走下载 */ }
     if (file && navigator.share && navigator.canShare &&
         navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: '圣诞树分享海报' }).then(function () {
+      navigator.share({ files: [file], title: '生日惊喜分享海报' }).then(function () {
         status.textContent = '在系统弹窗里选「存储图像」就能存到相册，发给对方扫码打开';
       }).catch(function (e) {
         if (!e || e.name !== 'AbortError') downloadPoster(poster);
@@ -990,7 +1021,7 @@
   function downloadPoster(poster) {
     var a = document.createElement('a');
     a.href = poster.dataUrl;
-    a.download = '圣诞树分享海报.png';
+    a.download = '生日惊喜分享海报.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1004,7 +1035,7 @@
     var card = el('div', '', 'my-qr-card');
     var img = el('img', '', 'my-poster-img');
     img.src = poster.dataUrl;
-    img.alt = '圣诞树分享海报，微信扫码打开这棵树';
+    img.alt = '生日惊喜分享海报，微信扫码打开这份惊喜';
     var saveBtn = el('button', '保存到相册', 'tool-btn active');
     saveBtn.type = 'button';
     saveBtn.addEventListener('click', function () { savePoster(poster); });
@@ -1022,10 +1053,10 @@
   function showShareForm() {
     var state = currentState();
     var photos = currentPhotos();
-    openDialog('分享圣诞树');
+    openDialog('分享生日惊喜');
 
     var tip = el('p',
-      '生成的链接打开就是这棵树：生日歌、挂在树上的照片、祝福和主题都一起带过去，最多 25 张照片全挂上。' +
+      '生成的链接打开就是这份生日惊喜：生日歌、挂在树上的照片、祝福和主题都一起带过去，最多 25 张照片全挂上。' +
       '「短链接」把照片上传到原项目的分享服务器，生成公开 https 链接和分享海报，可保存海报到相册发微信扫码，拿到链接的人都能看，之后可在「管理分享」里撤销；' +
       '「不上传」把照片直接带在链接里，不经过服务器，但链接很长、做不了海报二维码、照片压得更小。' +
       '如果对方在微信里打不开，让他点右上角「…」选「在浏览器打开」。',
@@ -1067,7 +1098,7 @@
       var n = checks.filter(function (c) { return c.checked; }).length;
       status.textContent = photos.length
         ? '已选 ' + n + ' 张照片 · 不想带过去的取消勾选'
-        : '当前没有照片 · 将分享圣诞树、祝福和生日歌';
+        : '当前没有照片 · 将分享生日惊喜、祝福和生日歌';
     };
     grid.addEventListener('change', syncStatus);
 
@@ -1105,12 +1136,12 @@
 
   function showLink(link, photoCount, mode, state, sharer) {
     var poster = makePoster(link, posterInfo(state, sharer, photoCount));
-    openDialog(poster ? '圣诞树分享海报' : '分享链接已生成');
+    openDialog(poster ? '生日惊喜分享海报' : '分享链接已生成');
 
     var tipText;
     if (poster) {
       tipText = '点击「保存到相册」后在系统弹窗中选择「存储图像」，或长按海报保存为照片。' +
-        '对方微信扫码打开就是这棵树' +
+        '对方微信扫码打开就是这份生日惊喜' +
         (photoCount ? '，' + photoCount + ' 张照片全挂在树上' : '') +
         '，点一下页面就放《祝你生日快乐》。';
     } else if (link.length > 1200) {
@@ -1118,7 +1149,7 @@
         Math.round(link.length / 1000) + ' 千字），太长做不了海报二维码，微信里也可能点不开；' +
         '想要分享海报请改用「生成短链接」。';
     } else {
-      tipText = '把链接发给对方，打开就是这棵树' +
+      tipText = '把链接发给对方，打开就是这份生日惊喜' +
         (photoCount ? '，' + photoCount + ' 张照片全挂在树上' : '') +
         '，点一下页面就放《祝你生日快乐》。';
     }
@@ -1132,7 +1163,7 @@
     if (poster) {
       var img = el('img', '', 'my-poster-img');
       img.src = poster.dataUrl;
-      img.alt = '圣诞树分享海报，微信扫码打开这棵树';
+      img.alt = '生日惊喜分享海报，微信扫码打开这份惊喜';
       content.appendChild(img);
     }
 
@@ -1211,7 +1242,7 @@
       shares.forEach(function (share) {
         var row = el('section', '', 'tree-share-history-row');
         var when = share.updatedAt ? new Date(share.updatedAt).toLocaleString() : '';
-        row.appendChild(el('strong', share.greeting || '圣诞树分享'));
+        row.appendChild(el('strong', share.greeting || '生日惊喜分享'));
         row.appendChild(el('p',
           (share.kind === 'published' ? '已发布' : '上传草稿') + ' · ' +
           (share.photoCount || 0) + ' 张照片' + (when ? ' · ' + when : ''),

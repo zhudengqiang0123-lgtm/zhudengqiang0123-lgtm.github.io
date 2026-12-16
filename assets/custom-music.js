@@ -39,7 +39,7 @@
       if ('mediaSession' in navigator && window.MediaMetadata) {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: songTitle || '我的音乐',
-          artist: '极光圣诞树'
+          artist: '祝司一凡24岁生日快乐'
         });
         navigator.mediaSession.setActionHandler('play', function () { playCustom(); });
         navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); });
